@@ -43,18 +43,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         if (empty($email) || empty($password)) {
             $error = "Please enter both email and password.";
         } else {
-            $stmt = $conn->prepare("SELECT user_id, full_name, password, role FROM users WHERE email = ?");
+            // Dibaiki: guna username & password_hash ikut adayinmylife.sql
+            $stmt = $conn->prepare("SELECT user_id, username, password_hash, role FROM users WHERE email = ?");
             $stmt->bind_param("s", $email);
             $stmt->execute();
             $result = $stmt->get_result();
 
             if ($user = $result->fetch_assoc()) {
-                if (password_verify($password, $user['password'])) {
+                // Dibaiki: guna $user['password_hash']
+                if (password_verify($password, $user['password_hash'])) {
                     session_regenerate_id(true);
 
                     // Kunci sesi yang diselaraskan dengan semua ahli kumpulan
                     $_SESSION['user_id'] = $user['user_id'];
-                    $_SESSION['full_name'] = $user['full_name'];
+                    $_SESSION['username'] = $user['username'];
+                    $_SESSION['full_name'] = $user['username']; // backup jika fail lain panggil full_name
                     $_SESSION['role'] = $user['role'];
 
                     if ($user['role'] === 'admin') {

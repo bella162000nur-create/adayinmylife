@@ -1,7 +1,11 @@
-
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 $currentPage = basename($_SERVER['PHP_SELF']);
 $isLoggedIn = isset($_SESSION['user_id']);
+$isAdmin = $isLoggedIn && (($_SESSION['role'] ?? '') === 'admin');
 ?>
 
 <!DOCTYPE html>
@@ -36,19 +40,38 @@ $isLoggedIn = isset($_SESSION['user_id']);
                 Explore
             </a>
 
-            <a href="student_voices.php">
+            <a href="student_voices.php"
+               class="<?= $currentPage == 'student_voices.php' ? 'active' : '' ?>">
                 Student Voices (SDG 9)
             </a>
 
             <?php if ($isLoggedIn): ?>
 
-                <a href="create_post.php">Write Story</a>
-                <a href="my_dashboard.php">My Dashboard</a>
+                <a href="create_post.php"
+                   class="<?= $currentPage == 'create_post.php' ? 'active' : '' ?>">
+                    Write Story
+                </a>
+
+                <?php if ($isAdmin): ?>
+                    <a href="admin_dashboard.php"
+                       class="<?= $currentPage == 'admin_dashboard.php' ? 'active' : '' ?>">
+                        Admin Dashboard
+                    </a>
+                <?php else: ?>
+                    <a href="my_dashboard.php"
+                       class="<?= $currentPage == 'my_dashboard.php' ? 'active' : '' ?>">
+                        My Dashboard
+                    </a>
+                <?php endif; ?>
+
+                <a href="login.php?action=logout">Logout</a>
 
             <?php else: ?>
 
-                <a href="login.php">Write Story</a>
-                <a href="login.php">My Dashboard</a>
+                <a href="login.php"
+                   class="<?= $currentPage == 'login.php' ? 'active' : '' ?>">
+                    Login
+                </a>
 
             <?php endif; ?>
 
